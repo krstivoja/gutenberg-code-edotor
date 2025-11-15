@@ -1,0 +1,154 @@
+@import "./scss/_resize.scss";
+@import "./scss/_tabs.scss";
+@import "./scss/_monaco.scss";
+
+html.wp-toolbar,
+html.wp-toolbar body,
+#editor,
+#editor .interface-interface-skeleton {
+  height: calc(100vh - var(--code-editor-height)) !important;
+  min-height: calc(100vh - var(--code-editor-height)) !important;
+}
+
+#code-editor {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--code-editor-height);
+  z-index: 100;
+}
+
+.code-editor-box {
+  position: relative;
+  background: #1e1e1e;
+  border-top: 1px solid #2d2d2d;
+  transition: height 0.3s ease;
+
+  &.is-active {
+    height: var(--code-editor-height, 300px);
+  }
+
+  .editor-data-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+
+    .editor-data-section {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+  }
+
+  .monaco-editor-container {
+    display: flex;
+    gap: 50px;
+    height: 100%;
+    position: relative;
+    background: rgb(122, 106, 94);
+    padding: 30px;
+
+    .preview-container {
+      width: 100%;
+      background: #1e1e1e;
+      border-left: 1px solid #2d2d2d;
+      padding: 10px;
+      overflow: auto;
+
+      pre {
+        margin: 0;
+        color: #cccccc;
+        font-family: monospace;
+        font-size: 12px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+      }
+    }
+
+    .editor-actions {
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+      z-index: 1;
+
+      button {
+        min-width: 100px;
+
+        &.is-secondary {
+          background: #2d2d2d;
+          color: #fff;
+
+          &:hover {
+            background: #3d3d3d;
+          }
+        }
+      }
+    }
+  }
+}
+
+.editor-data-container {
+  padding: 10px 0 10px 0;
+  overflow: hidden;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.js-object-container {
+  padding: 15px;
+  background: #f8f9fa;
+  border: 1px solid #e2e4e7;
+  border-radius: 4px;
+  margin: 10px;
+  height: calc(100% - 20px);
+  overflow: auto;
+}
+
+.js-object-content {
+  margin: 0;
+  font-family: monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  color: #1e1e1e;
+}
+
+.editor-flex-container {
+  display: flex;
+  gap: 20px;
+  height: 100%;
+  padding: 20px;
+}
+
+.editor-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #1e1e1e;
+  border-radius: 4px;
+  overflow: hidden;
+  width: calc(33.333% - 14px); // Three equal columns with gap
+}
+
+.editor-section-header {
+  padding: 10px 15px;
+  background: #2d2d2d;
+  color: #fff;
+  font-weight: 500;
+  border-bottom: 1px solid #3d3d3d;
+}
+
+.editor-section .monaco-editor {
+  flex: 1;
+  height: 100%;
+}
+
+.editor-tabs {
+  display: none;
+}

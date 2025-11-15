@@ -1,0 +1,71 @@
+// Monaco editor styles
+.monaco-editor {
+  .margin,
+  // .monaco-editor-background {
+  //   background-color: #1e1e1e !important;
+  // }
+
+  // .line-numbers {
+  //   color: #858585 !important;
+  // }
+
+  // .current-line {
+  //   border: none !important;
+  //   background-color: #2a2a2a !important;
+  // }
+
+  // .selected-text {
+  //   background-color: #264f78 !important;
+  // }
+
+  // .cursor {
+  //   background-color: #fff !important;
+  // }
+
+  // Scrollbar styles
+  .monaco-scrollable-element {
+    .scrollbar {
+      background: transparent !important;
+
+      .slider {
+        background: rgba(121, 121, 121, 0.4) !important;
+
+        &:hover {
+          background: rgba(100, 100, 100, 0.7) !important;
+        }
+
+        &.active {
+          background: rgba(191, 191, 191, 0.4) !important;
+        }
+      }
+    }
+  }
+
+  // Minimap
+  .minimap {
+    background-color: #1e1e1e !important;
+  }
+
+  // Find widget
+  .find-widget {
+    background-color: #252526 !important;
+    border: 1px solid #3c3c3c !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36) !important;
+  }
+
+  // Suggestions widget
+  .monaco-list-row {
+    &.focused {
+      background-color: #062f4a !important;
+    }
+
+    &:hover {
+      background-color: #2a2d2e !important;
+    }
+  }
+}
+
+// Editor container
+.editor-section .monaco-editor {
+  border-radius: 0 0 4px 4px;
+}

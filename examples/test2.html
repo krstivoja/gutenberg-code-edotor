@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>HTML to Gutenberg Stack Playground</title>
+  <style>
+    body {
+      display: flex;
+      gap: 20px;
+      padding: 20px;
+      font-family: sans-serif;
+    }
+
+    textarea {
+      width: 50%;
+      height: 90vh;
+      padding: 10px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <textarea id="htmlInput" placeholder="Paste your raw HTML here..."></textarea>
+  <textarea id="gutenbergOutput" placeholder="Converted Gutenberg block comments will appear here..."></textarea>
+
+  <script>
+    const input = document.getElementById('htmlInput');
+    const output = document.getElementById('gutenbergOutput');
+
+    input.addEventListener('input', () => {
+      const html = input.value;
+      const blocks = convertHTMLToBlocks(html);
+      output.value = serializeBlocks(blocks);
+    });
+
+    function convertHTMLToBlocks(html) {
+      const temp = document.createElement('div');
+      temp.innerHTML = html;
+      const blocks = [];
+
+      temp.childNodes.forEach((node) => {
+        if (node.nodeType !== 1) return;
+
+        if (node.tagName === 'P') {
+          blocks.push(createParagraphBlock(node));
+        } else if (/H[1-6]/.test(node.tagName)) {
+          blocks.push(createHeadingBlock(node));
+        } else if (node.tagName === 'IMG') {
+          blocks.push(createImageBlock(node));
+        } else if (node.tagName === 'DIV') {
+          const className = node.className;
+          const innerBlocks = [];
+
+          node.childNodes.forEach((child) => {
+            if (child.nodeType !== 1) return;
+
+            if (child.tagName === 'P') {
+              innerBlocks.push(createParagraphBlock(child));
+            } else if (/H[1-6]/.test(child.tagName)) {
+              innerBlocks.push(createHeadingBlock(child));
+            } else if (child.tagName === 'IMG') {
+              innerBlocks.push(createImageBlock(child));
+            }
+          });
+
+          blocks.push({
+            blockName: 'core/group',
+            attrs: {
+              className: className || undefined,
+              layout: { type: 'constrained' },
+            },
+            innerBlocks,
+            innerHTML: node.outerHTML,
+          });
+        }
+      });
+
+      return blocks;
+    }
+
+    function createParagraphBlock(node) {
+      return {
+        blockName: 'core/paragraph',
+        attrs: {},
+        innerBlocks: [],
+        innerHTML: node.outerHTML
+      };
+    }
+
+    function createHeadingBlock(node) {
+      return {
+        blockName: 'core/heading',
+        attrs: { level: parseInt(node.tagName[1]) },
+        innerBlocks: [],
+        innerHTML: node.outerHTML
+      };
+    }
+
+    function createImageBlock(node) {
+      return {
+        blockName: 'core/image',
+        attrs: {
+          url: node.getAttribute('src'),
+          alt: node.getAttribute('alt') || ''
+        },
+        innerBlocks: [],
+        innerHTML: node.outerHTML
+      };
+    }
+
+    function serializeBlocks(blocks) {
+      return blocks.map(serializeBlock).join('\n\n');
+    }
+
+    function serializeBlock(block) {
+      const attrs = Object.keys(block.attrs).length
+        ? ' ' + JSON.stringify(block.attrs)
+        : '';
+      const start = `<!-- wp:${block.blockName}${attrs} -->`;
+
+      if (block.innerBlocks.length > 0) {
+        const inner = block.innerBlocks.map(serializeBlock).join('\n\n');
+        const end = `<!-- /wp:${block.blockName} -->`;
+        return `${start}\n${inner}\n${end}`;
+      } else {
+        const inner = block.innerHTML;
+        const end = `<!-- /wp:${block.blockName} -->`;
+        return `${start}\n${inner}\n${end}`;
+      }
+    }
+  </script>
+</body>
+</html>

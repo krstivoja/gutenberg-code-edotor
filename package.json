@@ -1,0 +1,23 @@
+{
+  "name": "gutenberg-code-editor",
+  "version": "1.0.0",
+  "description": "A code editor block for the WordPress Gutenberg editor",
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start",
+    "dev": "wp-scripts start --hot"
+  },
+  "author": "",
+  "license": "GPL-2.0-or-later",
+  "devDependencies": {
+    "@wordpress/scripts": "^26.19.0"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "@wordpress/components": "^25.0.0",
+    "@wordpress/data": "^9.0.0",
+    "@wordpress/element": "^5.0.0",
+    "@wordpress/plugins": "^5.0.0",
+    "emmet-monaco-es": "^5.5.0"
+  }
+}

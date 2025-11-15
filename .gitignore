@@ -1,0 +1,41 @@
+# WordPress
+*.log
+
+# Node.js / NPM
+node_modules/
+package-lock.json
+
+# Build artifacts
+/build/
+/dist/
+*.min.js
+*.min.css
+*.map
+
+# Composer
+/vendor/
+composer.lock
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Desktop.ini
+
+# Testing
+/tests/coverage/
+phpunit.xml
+.phpunit.result.cache
+
+# Misc
+*.zip
+*.tar.gz
+*.rar

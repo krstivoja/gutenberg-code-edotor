@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gutenberg HTML Tool</title>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.5/dist/purify.min.js"></script>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f9f9f9;
+      padding: 2rem;
+    }
+
+    textarea {
+      width: 100%;
+      height: 200px;
+      font-family: monospace;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    button {
+      margin-right: 0.5rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border: none;
+      background: #0073aa;
+      color: white;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #005f8d;
+    }
+
+    #output {
+      margin-top: 2rem;
+      background: white;
+      padding: 1.5rem;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🔄 Gutenberg HTML Round-Trip Tool</h1>
+  <p>Paste Gutenberg block HTML → preview or clean → then re-export to valid Gutenberg format.</p>
+
+  <h3>📝 Input / Editor</h3>
+  <textarea id="input"><!-- wp:paragraph -->
+<p>Makro</p>
+<!-- /wp:paragraph --></textarea>
+
+  <div>
+    <button onclick="render()">🧪 Render Preview</button>
+    <button onclick="convertBack()">♻️ Convert to Gutenberg Format</button>
+  </div>
+
+  <h3>🔍 Preview</h3>
+  <div id="output"></div>
+
+  <h3>📤 Reconverted Gutenberg HTML</h3>
+  <textarea id="converted"></textarea>
+
+  <script>
+    function stripWPComments(html) {
+      return html.replace(/<!--\s*\/?wp:.*?-->/g, '');
+    }
+
+    function render() {
+      const raw = document.getElementById('input').value;
+      const clean = stripWPComments(raw);
+      const sanitized = DOMPurify.sanitize(clean);
+      document.getElementById('output').innerHTML = sanitized;
+    }
+
+    function convertBack() {
+      const raw = document.getElementById('output').innerHTML;
+      const wrapped = wrapWithGutenbergBlocks(raw);
+      document.getElementById('converted').value = wrapped;
+    }
+
+    function wrapWithGutenbergBlocks(html) {
+      const container = document.createElement('div');
+      container.innerHTML = html;
+
+      const wrapped = Array.from(container.childNodes).map(el => {
+        if (el.nodeType === 1) {
+          switch (el.tagName.toLowerCase()) {
+            case 'p':
+              return `<!-- wp:paragraph -->\n${el.outerHTML}\n<!-- /wp:paragraph -->`;
+            case 'h1':
+            case 'h2':
+              const level = el.tagName.toLowerCase() === 'h1' ? 1 : 2;
+              return `<!-- wp:heading {"level":${level}} -->\n${el.outerHTML}\n<!-- /wp:heading -->`;
+            case 'div':
+              if (el.classList.contains('wp-block-group')) {
+                return `<!-- wp:group ${JSON.stringify({layout: {type: 'flex'}})} -->\n${el.outerHTML}\n<!-- /wp:group -->`;
+              }
+              break;
+            case 'img':
+              return `<!-- wp:image {"id":${el.id},"sizeSlug":"large","linkDestination":"none"} -->\n<figure class="wp-block-image size-large">${el.outerHTML}</figure>\n<!-- /wp:image -->`;
+            case 'pre':
+              return `<!-- wp:code -->\n<pre class="wp-block-code"><code>${el.textContent.trim()}</code></pre>\n<!-- /wp:code -->`;
+            case 'details':
+              return `<!-- wp:details -->\n${el.outerHTML}\n<!-- /wp:details -->`;
+            case 'table':
+              return `<!-- wp:table -->\n<figure class="wp-block-table">${el.outerHTML}</figure>\n<!-- /wp:table -->`;
+            case 'a': // For buttons, links
+              return `<!-- wp:button -->\n<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">${el.innerHTML}</a></div>\n<!-- /wp:button -->`;
+            case 'hr': // Separator
+              return `<!-- wp:separator -->\n<hr class="wp-block-separator has-alpha-channel-opacity"/>\n<!-- /wp:separator -->`;
+            default:
+              break;
+          }
+        }
+        return el.outerHTML || el.textContent;
+      });
+
+      return wrapped.join('\n\n');
+    }
+
+    render(); // auto preview on load
+  </script>
+
+</body>
+</html>
